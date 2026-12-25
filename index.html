@@ -78,6 +78,7 @@ async function carregarMensagem(){
     const resposta=await fetch(API+'/mensagens',{
       headers:{'Authorization':'Bearer '+senha}
     });
+   
 
     if(!resposta.ok) throw new Error('Senha incorreta ou erro na API');
 
@@ -101,6 +102,17 @@ conexao.textContent = 'Conectado! Escolha uma mensagem.';
   }catch(erro){
     conexao.textContent=erro.message;
   }
+}
+ function selecionarMensagem(){
+  const lista = document.getElementById('listaMensagens');
+  const mensagens = JSON.parse(lista.dataset.mensagens || '[]');
+  const indice = Number(lista.value);
+
+  if (lista.value === '') return;
+
+  texto.value = mensagens[indice].conteudo;
+  atualizar();
+  status.textContent = 'Mensagem selecionada!';
 }
  async function salvarMensagem(){
   const senha=document.getElementById('senha').value;
