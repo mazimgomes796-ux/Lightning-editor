@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning SMP | Editor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:#fff;font-family:Arial,sans-serif;padding:25px}
+main{max-width:850px;margin:auto;background:#1b2030;padding:25px;border-radius:16px}
+h1{color:#62c8ff}
+textarea{width:100%;min-height:130px;background:#101522;color:white;border:1px solid #39445d;border-radius:9px;padding:13px;font-size:16px;resize:vertical}
+.preview{background:#101522;padding:18px;border-radius:9px;margin:15px 0;min-height:65px;white-space:pre-wrap;overflow-wrap:anywhere}
+.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:15px 0}
+button{border:0;border-radius:7px;padding:11px;cursor:pointer;font-weight:bold;background:#303b55;color:white}
+.colors button{font-size:19px}
+button:hover{filter:brightness(1.3)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+input{background:#101522;color:white;border:1px solid #39445d;padding:8px;border-radius:7px}
+#status{color:#62c8ff}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ Lightning SMP</h1>
+<h3>Editor de anúncios</h3>
+
+<label>Texto do anúncio:</label>
+<textarea id="texto" placeholder="Digite seu anúncio aqui..."></textarea>
+
+<h3>Prévia</h3>
+<div class="preview" id="preview">Sua mensagem aparecerá aqui...</div>
+
+<h3>Paleta de cores Minecraft</h3>
+<div class="colors" id="cores"></div>
+
+<div class="tools">
+<button onclick="formatar('l')">Negrito</button>
+<button onclick="formatar('o')">Itálico</button>
+<button onclick="formatar('n')">Sublinhado</button>
+<button onclick="formatar('m')">Riscado</button>
+<button onclick="formatar('r')">Resetar estilo</button>
+</div>
+
+<h3>Cor personalizada</h3>
+<input type="color" id="custom" value="#55ffff">
+<button onclick="corCustom()">Aplicar cor</button>
+
+<div class="tools">
+<button onclick="copiar()">Copiar código Minecraft</button>
+</div>
+<p id="status"></p>
+</main>
+
+<script>
+const texto=document.getElementById('texto');
+const preview=document.getElementById('preview');
+const status=document.getElementById('status');
+
+const cores=[
+['0','#000000'],['1','#0000AA'],['2','#00AA00'],['3','#00AAAA'],
+['4','#AA0000'],['5','#AA00AA'],['6','#FFAA00'],['7','#AAAAAA'],
+['8','#555555'],['9','#5555FF'],['a','#55FF55'],['b','#55FFFF'],
+['c','#FF5555'],['d','#FF55FF'],['e','#FFFF55'],['f','#FFFFFF']
+];
+
+let codigo='';
+
+cores.forEach(([nome,cor])=>{
+ const b=document.createElement('button');
+ b.textContent=nome;
+ b.style.background=cor;
+ b.style.color=['0','1','2','3','4','5','8'].includes(nome)?'white':'black';
+ b.onclick=()=>aplicar('§'+nome);
+ document.getElementById('cores').appendChild(b);
+});
+
+function aplicar(valor){
+ const inicio=texto.selectionStart;
+ const fim=texto.selectionEnd;
+ if(inicio===fim){status.textContent='Selecione um trecho do texto primeiro.';return;}
+ texto.setRangeText(valor+texto.value.slice(inicio,fim)+'§r',inicio,fim,'select');
+ atualizar();
+}
+
+function formatar(estilo){aplicar('§'+estilo);}
+
+function corCustom(){
+ const hex=document.getElementById('custom').value;
+ const rgb=hex.match(/[A-Fa-f0-9]{2}/g).map(v=>parseInt(v,16));
+ const n=rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+ aplicar('§x§'+n[0]+ '§'+n[1]+'§'+n[2]+'§'+n[3]+'§'+n[4]+'§'+n[5]);
+}
+
+function atualizar(){
+ preview.textContent=texto.value||'Sua mensagem aparecerá aqui...';
+ status.textContent='';
+}
+
+texto.addEventListener('input',atualizar);
+
+function copiar(){
+ navigator.clipboard.writeText(texto.value).then(()=>{
+ status.textContent='Código copiado!';
+ }).catch(()=>{
+ status.textContent='Não foi possível copiar automaticamente.';
+ });
+}
+</script>
+</body>
+</html>
