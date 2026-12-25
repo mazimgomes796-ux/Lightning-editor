@@ -25,6 +25,11 @@ input{background:#101522;color:white;border:1px solid #39445d;padding:8px;border
 <main>
 <h1>⚡ Lightning SMP</h1>
 <h3>Editor de anúncios</h3>
+ 
+ <h3>Conexão com Lightning Bridge</h3>
+<input type="password" id="senha" placeholder="Senha do editor">
+<button onclick="carregarMensagem()">Conectar</button>
+<p id="conexao"></p>
 
 <label>Texto do anúncio:</label>
 <textarea id="texto" placeholder="Digite seu anúncio aqui..."></textarea>
@@ -49,6 +54,7 @@ input{background:#101522;color:white;border:1px solid #39445d;padding:8px;border
 
 <div class="tools">
 <button onclick="copiar()">Copiar código Minecraft</button>
+ <button onclick="salvarMensagem()">Salvar no bot</button>
 </div>
 <p id="status"></p>
 </main>
@@ -57,6 +63,56 @@ input{background:#101522;color:white;border:1px solid #39445d;padding:8px;border
 const texto=document.getElementById('texto');
 const preview=document.getElementById('preview');
 const status=document.getElementById('status');
+ const API='https://m1gkd4fioq.apps.bot-hosting.cloud';
+
+async function carregarMensagem(){
+  const senha=document.getElementById('senha').value;
+  const conexao=document.getElementById('conexao');
+
+  conexao.textContent='Conectando...';
+
+  try{
+    const resposta=await fetch(API+'/mensagens',{
+      headers:{'Authorization':'Bearer '+senha}
+    });
+
+    if(!resposta.ok) throw new Error('Senha incorreta ou erro na API');
+
+    const mensagens=await resposta.json();
+
+    if(!mensagens.length) throw new Error('Nenhuma mensagem cadastrada');
+
+    texto.value=mensagens[0].conteudo;
+    atualizar();
+    conexao.textContent='Conectado! Mensagem carregada.';
+  }catch(erro){
+    conexao.textContent=erro.message;
+  }
+}
+ async function salvarMensagem(){
+  const senha=document.getElementById('senha').value;
+  const conexao=document.getElementById('conexao');
+
+  try{
+    const resposta=await fetch(API+'/mensagens',{
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+senha,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        indice:0,
+        conteudo:texto.value
+      })
+    });
+
+    if(!resposta.ok) throw new Error('Erro ao salvar');
+
+    conexao.textContent='Mensagem salva no Lightning Bridge!';
+  }catch(erro){
+    conexao.textContent=erro.message;
+  }
+}
 
 const cores=[
 ['0','#000000'],['1','#0000AA'],['2','#00AA00'],['3','#00AAAA'],
