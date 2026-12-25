@@ -150,8 +150,49 @@ function corCustom(){
 }
 
 function atualizar(){
- preview.textContent=texto.value||'Sua mensagem aparecerá aqui...';
- status.textContent='';
+  const valor = texto.value || 'Sua mensagem aparecerá aqui...';
+  preview.innerHTML = '';
+
+  const partes = valor.split(/(§[0-9a-fk-or])/gi);
+  let cor = '#FFFFFF';
+  let negrito = false;
+  let italico = false;
+  let sublinhado = false;
+  let riscado = false;
+
+  const paleta = Object.fromEntries(cores);
+
+  partes.forEach(parte => {
+    if (/^§[0-9a-fk-or]$/i.test(parte)) {
+      const codigo = parte[1].toLowerCase();
+
+      if (paleta[codigo]) {
+        cor = paleta[codigo];
+        negrito = italico = sublinhado = riscado = false;
+      } else if (codigo === 'l') negrito = true;
+      else if (codigo === 'o') italico = true;
+      else if (codigo === 'n') sublinhado = true;
+      else if (codigo === 'm') riscado = true;
+      else if (codigo === 'r') {
+        cor = '#FFFFFF';
+        negrito = italico = sublinhado = riscado = false;
+      }
+      return;
+    }
+
+    const span = document.createElement('span');
+    span.textContent = parte;
+    span.style.color = cor;
+    span.style.fontWeight = negrito ? 'bold' : 'normal';
+    span.style.fontStyle = italico ? 'italic' : 'normal';
+    span.style.textDecoration =
+      [sublinhado ? 'underline' : '', riscado ? 'line-through' : '']
+      .filter(Boolean).join(' ') || 'none';
+
+    preview.appendChild(span);
+  });
+
+  status.textContent = '';
 }
 
 texto.addEventListener('input',atualizar);
