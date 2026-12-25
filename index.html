@@ -30,6 +30,9 @@ input{background:#101522;color:white;border:1px solid #39445d;padding:8px;border
 <input type="password" id="senha" placeholder="Senha do editor">
 <button onclick="carregarMensagem()">Conectar</button>
 <p id="conexao"></p>
+ <select id="listaMensagens" onchange="selecionarMensagem()">
+  <option value="">Escolha uma mensagem</option>
+</select>
 
 <label>Texto do anúncio:</label>
 <textarea id="texto" placeholder="Digite seu anúncio aqui..."></textarea>
@@ -82,9 +85,19 @@ async function carregarMensagem(){
 
     if(!mensagens.length) throw new Error('Nenhuma mensagem cadastrada');
 
-    texto.value=mensagens[0].conteudo;
-    atualizar();
-    conexao.textContent='Conectado! Mensagem carregada.';
+    const lista = document.getElementById('listaMensagens');
+lista.innerHTML = '<option value="">Escolha uma mensagem</option>';
+
+mensagens.forEach((mensagem, indice) => {
+  const opcao = document.createElement('option');
+  opcao.value = indice;
+  opcao.textContent = mensagem.nome;
+  lista.appendChild(opcao);
+});
+
+lista.dataset.mensagens = JSON.stringify(mensagens);
+
+conexao.textContent = 'Conectado! Escolha uma mensagem.';
   }catch(erro){
     conexao.textContent=erro.message;
   }
