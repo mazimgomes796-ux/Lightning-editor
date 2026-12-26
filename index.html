@@ -127,9 +127,9 @@ alert('Função acionada! Índice: ' + indice);
         'Content-Type':'application/json'
       },
       body:JSON.stringify({
-        indice:0,
-        conteudo:texto.value
-      })
+  indice:Number(document.getElementById('listaMensagens').value),
+  conteudo:texto.value
+})
     });
 
     if(!resposta.ok) throw new Error('Erro ao salvar');
